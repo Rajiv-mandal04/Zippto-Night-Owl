@@ -14,7 +14,7 @@ Data is read automatically from:
 
 Ask the Data works offline. No API key is needed.
 """
-
+import os
 import argparse
 import json
 import re
@@ -1215,35 +1215,44 @@ if __name__ == "__main__":
 
     load(ROOT)
 
-    # Check whether a port is already in use
-    def busy(port):
+    # Render deployment configuration
+    render_port = os.environ.get("PORT")
 
-        with socket.socket() as s:
-            return s.connect_ex(
-                ("127.0.0.1", port)
-            ) == 0
+    if render_port:
+        host = "0.0.0.0"
+        port = int(render_port)
 
-    port = next(
-        (
-            n for n in range(a.port, a.port + 10)
-            if not busy(n)
-        ),
-        a.port
-    )
+    else:
+        host = "127.0.0.1"
+
+        # Find an available local port
+        def busy(port):
+            with socket.socket() as s:
+                return s.connect_ex(
+                    ("127.0.0.1", port)
+                ) == 0
+
+        port = next(
+            (
+                n for n in range(a.port, a.port + 10)
+                if not busy(n)
+            ),
+            a.port
+        )
 
     server = ThreadingHTTPServer(
-        ("127.0.0.1", port),
+        (host, port),
         Handler
     )
 
-    url = f"http://127.0.0.1:{port}"
+    url = f"http://{host}:{port}"
 
     print(
         f"\nDashboard running at: {url} "
-        f"  (press Ctrl+C to stop)"
+        f" (press Ctrl+C to stop)"
     )
 
-    if not a.no_browser:
+    if not a.no_browser and not render_port:
         webbrowser.open(url)
 
     server.serve_forever()

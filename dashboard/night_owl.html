@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zippto Night Owl</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: #0a0d2b;
+            color: #fff;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            overflow: hidden;
+        }
+
+        #stage {
+            position: relative;
+            width: 1536px;
+            height: 1024px;
+            background:
+                url(/bg.png) left top / 1536px 1024px no-repeat,
+                url(/bg.png) right top / 6144px 1024px no-repeat;
+            transform-origin: 0 0;
+        }
+
+        .a {
+            position: absolute;
+        }
+
+        .card {
+            position: absolute;
+            background: linear-gradient(
+                160deg,
+                rgba(35, 40, 98, 0.92),
+                rgba(22, 26, 70, 0.92)
+            );
+            border: 1px solid rgba(120, 130, 230, 0.22);
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+            cursor: default;
+        }
+
+        h3 {
+            font-size: 16px;
+            font-weight: 700;
+            padding: 14px 16px;
+            white-space: nowrap;
+            letter-spacing: -0.2px;
+        }
+
+        svg text {
+            fill: #fff;
+            font-family: inherit;
+        }
+
+        /* Sidebar Navigation */
+        .nav {
+            position: absolute;
+            left: 10px;
+            width: 206px;
+            height: 48px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding-left: 16px;
+            font-size: 14px;
+            color: #c6c9f0;
+            cursor: pointer;
+        }
+
+        .nav.on {
+            background: rgba(75, 80, 190, 0.5);
+            border-left: 3px solid #c9b8ff;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .nav:hover {
+            background: rgba(75, 80, 190, 0.3);
+        }
+
+        /* Filters */
+        .filter {
+            position: absolute;
+            top: 32px;
+            height: 38px;
+            border: 1px solid rgba(130, 140, 240, 0.35);
+            border-radius: 8px;
+            background: rgba(20, 24, 70, 0.85);
+            font-size: 13px;
+            padding: 11px 12px;
+            white-space: nowrap;
+        }
+
+        select.filter {
+            color: #fff;
+            cursor: pointer;
+            padding: 0 8px;
+            font-family: inherit;
+        }
+
+        option {
+            background: #161a46;
+        }
+
+        /* KPI Cards */
+        .kpi {
+            top: 121px;
+            height: 107px;
+        }
+
+        .kpi svg {
+            position: absolute;
+            left: 16px;
+            top: 18px;
+        }
+
+        .kpi div {
+            position: absolute;
+            left: 66px;
+            top: 15px;
+            white-space: nowrap;
+        }
+
+        .kpi small {
+            font-size: 13px;
+            color: #dfe1ff;
+            display: block;
+        }
+
+        .kpi b {
+            font-size: 25px;
+            display: block;
+            margin: 7px 0 6px;
+        }
+
+        .kpi span {
+            font-size: 12px;
+            color: #34e08a;
+        }
+
+        .kpi span.bad {
+            color: #ff7b8a;
+        }
+
+        /* Experiment Tiles */
+        .tile {
+            position: absolute;
+            top: 52px;
+            height: 104px;
+            border: 1px solid rgba(130, 140, 240, 0.25);
+            border-radius: 8px;
+            padding: 13px 9px;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .tile b {
+            display: block;
+            font-size: 21px;
+            margin: 10px 0 6px;
+        }
+
+        .tile i {
+            font-style: normal;
+            color: #34e08a;
+            font-size: 14px;
+        }
+
+        /* Notes */
+        .note {
+            position: absolute;
+            border-radius: 10px;
+            background: rgba(55, 60, 130, 0.4);
+            font-size: 13px;
+            padding: 12px 14px;
+        }
+
+        .sample {
+            position: absolute;
+            left: 770px;
+            top: 90px;
+            background: #ffc940;
+            color: #241a00;
+            font-weight: 700;
+            font-size: 12px;
+            border-radius: 20px;
+            padding: 4px 14px;
+        }
+
+        /* Chat */
+        #chat {
+            position: absolute;
+            left: 12px;
+            right: 12px;
+            top: 46px;
+            bottom: 52px;
+            overflow: auto;
+            font-size: 12.5px;
+            scrollbar-width: thin;
+            scrollbar-color: #4a4fa8 transparent;
+        }
+
+        .msg {
+            border-radius: 10px;
+            padding: 7px 11px;
+            margin-bottom: 6px;
+            background: rgba(55, 60, 130, 0.55);
+            max-width: 90%;
+            line-height: 1.45;
+        }
+
+        .msg.me {
+            background: #5b45d6;
+            margin-left: auto;
+            width: fit-content;
+        }
+
+        #q {
+            position: absolute;
+            left: 16px;
+            bottom: 10px;
+            width: 470px;
+            height: 36px;
+            border-radius: 18px;
+            border: 1px solid #4a4fa8;
+            background: #1a1f52;
+            color: #fff;
+            padding: 0 16px;
+        }
+
+        #send {
+            position: absolute;
+            right: 16px;
+            bottom: 10px;
+            width: 40px;
+            height: 36px;
+            border-radius: 18px;
+            border: 0;
+            background: #6d4cf0;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        /* Modal */
+        #modal {
+            position: absolute;
+            left: 245px;
+            top: 105px;
+            width: 1275px;
+            height: 903px;
+            background: #11154a;
+            border: 1px solid #4a4fa8;
+            border-radius: 14px;
+            padding: 26px;
+            overflow: auto;
+            display: none;
+            z-index: 5;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 12px 0 26px;
+            font-size: 14px;
+        }
+
+        td,
+        th {
+            border-bottom: 1px solid #ffffff1c;
+            padding: 9px 12px;
+            text-align: left;
+        }
+
+        th {
+            color: #b9bdf5;
+        }
+
+        .close {
+            float: right;
+            cursor: pointer;
+            background: #2a2f78;
+            color: #fff;
+            border: 0;
+            border-radius: 8px;
+            padding: 8px 14px;
+        }
+
+        /* Error Message */
+        #err {
+            position: absolute;
+            left: 500px;
+            top: 90px;
+            background: #ff5468;
+            border-radius: 8px;
+            padding: 4px 12px;
+            font-size: 12px;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="stage"></div>
+
+    <script>
+        /* =========================================
+           ICONS
+        ========================================= */
+
+        const IC = {
+            home: "M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10",
+
+            moon: "M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z",
+
+            pin: "M12 21s7-6 7-12a7 7 0 1 0-14 0c0 6 7 12 7 12zM12 11.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
+
+            rupee: "M6 4h12M6 9h12M6 4h4a5 5 0 0 1 0 10H7l8 7",
+
+            flask: "M9 3h6M10 3v6l-5 10a1.5 1.5 0 0 0 1.4 2h11.2a1.5 1.5 0 0 0 1.4-2L14 9V3M7.5 15h9",
+
+            users: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-9 14-9 14 0M17 4a4 4 0 0 1 0 7M18 15c3 1 4 3 4 6",
+
+            trend: "M3 20h18M4 15l5-5 4 3 7-8M15 5h5v5",
+
+            chat: "M4 4h16v12H9l-5 4z M8 10h.1M12 10h.1M16 10h.1",
+
+            cart: "M2 3h3l3 12h11l2-8H6M9 20h.1M18 20h.1",
+
+            bars: "M5 21v-7M12 21V9M19 21V3",
+
+            clock: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 3"
+        };
+
+        const ic = (n, c = "#c6c9f0", s = 22) => `
+            <svg
+                width="${s}"
+                height="${s}"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="${c}"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+            >
+                <path d="${IC[n]}"/>
+            </svg>
+        `;
+
+
+        /* =========================================
+           GLOBAL VARIABLES
+        ========================================= */
+
+        let D;
+        let view = 0;
+        let W = 1536;
+        let F = 1;
+
+        const B = "#3b82f6";
+        const P = "#8b4cf0";
+
+        const $ = id => document.getElementById(id);
+
+
+        /* =========================================
+           FORMATTERS
+        ========================================= */
+
+        const nf = v =>
+            v == null ? "—" : Math.round(v).toLocaleString("en-IN");
+
+        const money = (v, d = 0) => {
+            if (v == null) return "—";
+
+            const a = Math.abs(v);
+            const s = v < 0 ? "-" : "";
+
+            return s + "₹" + (
+                a >= 1e7
+                    ? (a / 1e7).toFixed(2) + " Cr"
+                    : a >= 1e5
+                        ? (a / 1e5).toFixed(2) + " L"
+                        : a.toLocaleString("en-IN", {
+                            maximumFractionDigits: d,
+                            minimumFractionDigits: d
+                        })
+            );
+        };
+
+        const pc = v =>
+            v == null ? "—" : v.toFixed(1) + "%";
+
+
+        /* =========================================
+           COMPONENT HELPERS
+        ========================================= */
+
+        const box = (id, x, y, w, h, title) => `
+            <div
+                class="card"
+                style="
+                    left: ${x}px;
+                    top: ${y}px;
+                    width: ${w}px;
+                    height: ${h}px;
+                "
+            >
+                <h3>${title}</h3>
+                <div id="${id}"></div>
+            </div>
+        `;
+
+        const sel = (id, x, w, opts) => `
+            <select
+                class="filter"
+                id="${id}"
+                style="left: ${x}px; width: ${w}px"
+            >
+                ${opts.map(o => `
+                    <option value="${o[0]}">${o[1]}</option>
+                `).join("")}
+            </select>
+        `;
+
+
+        /* =========================================
+           NAVIGATION AND KPI CONFIGURATION
+        ========================================= */
+
+        const NAV = [
+            "Overview",
+            "Night vs Day",
+            "City Analysis",
+            "Unit Economics",
+            "Experiment Analysis",
+            "Customer Behaviour",
+            "Demand Forecast",
+            "12 Questions"
+        ];
+
+        const KP = [
+            [245, 216, "Total Orders"],
+            [475, 183, "GMV"],
+            [673, 172, "AOV"],
+            [859, 227, "Margin / Order"],
+            [1101, 201, "Night Repeat Rate"],
+            [1317, 203, "On-Time Delivery"]
+        ];
+
+
+        /* =========================================
+           BUILD DASHBOARD LAYOUT
+        ========================================= */
+
+        $("stage").innerHTML =
+
+            NAV.map((n, i) => `
+                <div
+                    class="nav${i ? "" : " on"}"
+                    style="top: ${118 + i * 55}px"
+                    data-i="${i}"
+                >
+                    ${ic([
+                        "home",
+                        "moon",
+                        "pin",
+                        "rupee",
+                        "flask",
+                        "users",
+                        "trend",
+                        "chat"
+                    ][i])}
+
+                    <span>${n}</span>
+                </div>
+            `).join("")
+
+            +
+
+            `
+                <div
+                    class="card"
+                    style="
+                        left: 16px;
+                        top: 662px;
+                        width: 206px;
+                        height: 188px;
+                        text-align: center;
+                        font-size: 13px;
+                        padding: 18px 10px;
+                        line-height: 1.7;
+                    "
+                >
+                    <b style="font-size: 15px">Zippto Night Owl</b>
+                    <br>
+                    Are late-night orders
+                    <br>
+                    making or losing money?
+                    <br><br>
+                    <b id="verdict"></b>
+                </div>
+            `
+
+            +
+
+            sel("city", 1010, 116, [
+                ["All", "All Cities"],
+                ["Bengaluru", "Bengaluru"],
+                ["Mumbai", "Mumbai"],
+                ["Gurugram", "Gurugram"],
+                ["Hyderabad", "Hyderabad"]
+            ])
+
+            +
+
+            sel("hour", 1134, 112, [
+                ["All", "All Hours"],
+                ["Night", "Night"],
+                ["Day", "Day"],
+                ["0", "12-1AM"],
+                ["1", "1-2AM"],
+                ["2", "2-3AM"],
+                ["3", "3-4AM"]
+            ])
+
+            +
+
+            sel("period", 1254, 138, [
+                ["since", "Since launch"],
+                ["last4", "Last 4 weeks"],
+                ["all", "All 16 weeks"]
+            ])
+
+            +
+
+            sel("group", 1400, 120, [
+                ["All", "All Groups"],
+                ["control", "Control"],
+                ["free_delivery", "Free delivery"]
+            ])
+
+            +
+
+            KP.map((k, i) => `
+                <div
+                    class="card kpi"
+                    style="left: ${k[0]}px; width: ${k[1]}px"
+                >
+                    ${ic(
+                        ["cart", "rupee", "bars", "trend", "users", "clock"][i],
+                        ["#3b82f6", "#ffc940", "#22c58b", "#22c58b", "#60a5fa", "#ffc940"][i],
+                        32
+                    )}
+
+                    <div style="left: 60px">
+                        <small>${k[2]}</small>
+                        <b id="k${i}">…</b>
+                        <span id="d${i}"></span>
+                    </div>
+                </div>
+            `).join("")
+
+            +
+
+            box("nd", 245, 248, 430, 290, "Night vs Day Performance")
+            +
+            box("ct", 690, 248, 417, 290, "City: GMV vs Margin")
+            +
+            box("hr", 1121, 248, 399, 290, "Night Margin / Order by Hour")
+
+            +
+
+            box("ex", 245, 556, 550, 237, "Experiment – Free Delivery vs Control (night)")
+            +
+            box("dt", 810, 556, 356, 237, "Night Customers: Day Orders")
+            +
+            box("fc", 1180, 556, 340, 237, "4-Week Night Forecast")
+
+            +
+
+            `
+                <div
+                    class="card"
+                    style="
+                        left: 247px;
+                        top: 810px;
+                        width: 553px;
+                        height: 200px;
+                    "
+                >
+                    <h3>Ask the Data</h3>
+
+                    <div id="chat">
+                        <div class="msg">
+                            Ask me anything, for example:
+                            “Which city has the lowest night margin?”
+                        </div>
+                    </div>
+
+                    <input
+                        id="q"
+                        placeholder="Ask a question about your data..."
+                    >
+
+                    <button id="send">➤</button>
+                </div>
+            `
+
+            +
+
+            box("rec", 814, 810, 706, 200, "Key Insights &amp; CFO Recommendation")
+
+            +
+
+            `<div id="modal"></div><div id="err"></div>`;
+
+
+        /* =========================================
+           SVG CHART HELPERS
+        ========================================= */
+
+        const svg = (w, h, b) => `
+            <svg width="${w}" height="${h}">
+                ${b}
+            </svg>
+        `;
+
+        const tx = (x, y, s, sz = 12, a = "middle", c = "#fff") => `
+            <text
+                x="${x}"
+                y="${y}"
+                font-size="${sz}"
+                text-anchor="${a}"
+                style="fill: ${c}"
+            >
+                ${s}
+            </text>
+        `;
+
+        const leg = (x, items) =>
+            items.map((n, i) => `
+                <circle
+                    cx="${x + i * 75}"
+                    cy="10"
+                    r="5"
+                    fill="${n[1]}"
+                />
+                ${tx(x + 10 + i * 75, 14, n[0], 12, "start")}
+            `).join("");
+
+
+        /* =========================================
+           GROUPED BAR CHART
+           Supports positive and negative values
+        ========================================= */
+
+        function bars(w, h, groups, fmt, shared) {
+            const all = groups.flatMap(g => g.v.map(v => v || 0));
+
+            const top = 34;
+            const bot = h - 34;
+            const gw = (w - 30) / groups.length;
+            const H0 = bot - top - 14;
+
+            let out = "";
+
+            const range = g => {
+                const s = shared ? all : g.v.map(v => v || 0);
+
+                return [
+                    Math.max(0, ...s),
+                    Math.min(0, ...s)
+                ];
+            };
+
+            const neg = Math.max(
+                0,
+                ...groups.map(g => {
+                    const [mx, mn] = range(g);
+                    return -mn / ((mx - mn) || 1);
+                })
+            );
+
+            groups.forEach((g, i) => {
+                const [mx, mn] = range(g);
+
+                const zero = top + H0 * (1 - neg);
+
+                const sc = Math.min(
+                    mx > 0 ? H0 * (1 - neg) / mx : 1e9,
+                    mn < 0 ? H0 * neg / -mn : 1e9
+                );
+
+                out += `
+                    <line
+                        x1="${15 + i * gw}"
+                        x2="${15 + (i + 1) * gw - 8}"
+                        y1="${zero}"
+                        y2="${zero}"
+                        stroke="#ffffff33"
+                    />
+                `;
+
+                g.v.forEach((v, j) => {
+                    const bw = Math.min(40, gw / 2 - 10);
+
+                    const x =
+                        15 +
+                        i * gw +
+                        (gw - bw * 2 - 6) / 2 +
+                        j * (bw + 6);
+
+                    const H = Math.abs(v || 0) * sc;
+
+                    const y = (v || 0) >= 0
+                        ? zero - H
+                        : zero;
+
+                    out += `
+                        <rect
+                            x="${x}"
+                            y="${y}"
+                            width="${bw}"
+                            height="${H}"
+                            rx="3"
+                            fill="${[B, P][j]}"
+                        />
+                    `;
+
+                    out += tx(
+                        x + bw / 2,
+                        (v || 0) >= 0 ? y - 5 : y + H + 13,
+                        fmt[g.f ?? 0](v),
+                        11
+                    );
+                });
+
+                out += tx(
+                    15 + i * gw + gw / 2,
+                    h - 8,
+                    g.n
+                );
+            });
+
+            return out;
+        }
+
+
+        /* =========================================
+           HTML TABLE HELPER
+        ========================================= */
+
+        const table = (head, rows) => `
+            <table>
+                <tr>
+                    ${head.map(h => `<th>${h}</th>`).join("")}
+                </tr>
+
+                ${rows.map(r => `
+                    <tr>
+                        ${r.map(c => `<td>${c}</td>`).join("")}
+                    </tr>
+                `).join("")}
+            </table>
+        `;
+
+
+        /* =========================================
+           DRAW DASHBOARD
+        ========================================= */
+
+        function draw() {
+            const d = D;
+            const k = d.kpi;
+            const dl = d.delta;
+
+            /* KPI Values */
+
+            [
+                nf(k.orders),
+                money(k.gmv),
+                money(k.aov),
+                money(k.mpo, 2),
+                pc(k.repeat),
+                pc(k.ontime)
+            ].forEach((v, i) => {
+                $("k" + i).textContent = v;
+            });
+
+
+            /* KPI Comparisons */
+
+            [
+                "orders",
+                "gmv",
+                "aov",
+                "mpo",
+                null,
+                "ontime"
+            ].forEach((f, i) => {
+                const v = f && dl[f];
+                const e = $("d" + i);
+
+                e.textContent = v == null
+                    ? (i == 4 ? "2+ night orders" : "")
+                    : `${v >= 0 ? "↑" : "↓"} ${Math.abs(v)}${f == "ontime" ? " pts" : "%"} vs prior 4w`;
+
+                e.className = v < 0 ? "bad" : "";
+            });
+
+
+            /* Night Verdict */
+
+            $("verdict").innerHTML =
+                d.night.margin == null || !d.night.orders
+                    ? ""
+                    : d.night.margin < 0
+                        ? `<span style="color: #ff7b8a">Night: ${money(d.night.margin)} loss</span>`
+                        : `<span style="color: #5ef0a8">Night: ${money(d.night.margin)} profit</span>`;
+
+
+            /* Night vs Day Chart */
+
+            $("nd").innerHTML = svg(
+                430 * F,
+                240,
+
+                leg(430 * F - 140, [
+                    ["Day", B],
+                    ["Night", P]
+                ])
+
+                +
+
+                bars(
+                    430 * F,
+                    240,
+                    [
+                        {
+                            n: "Orders",
+                            v: [d.day.orders, d.night.orders],
+                            f: 0
+                        },
+                        {
+                            n: "GMV",
+                            v: [d.day.gmv, d.night.gmv],
+                            f: 1
+                        },
+                        {
+                            n: "Margin/Order",
+                            v: [d.day.mpo, d.night.mpo],
+                            f: 2
+                        }
+                    ],
+                    [
+                        nf,
+                        money,
+                        v => money(v, 1)
+                    ]
+                )
+            );
+
+
+            /* City Chart */
+
+            $("ct").innerHTML = svg(
+                417 * F,
+                240,
+
+                leg(417 * F - 152, [
+                    ["GMV", B],
+                    ["Margin", P]
+                ])
+
+                +
+
+                bars(
+                    417 * F,
+                    240,
+                    d.cities.map(c => ({
+                        n: c.name,
+                        v: [c.gmv, c.margin]
+                    })),
+                    [money],
+                    true
+                )
+            );
+
+
+            /* Hourly Chart */
+
+            $("hr").innerHTML = svg(
+                399 * F,
+                240,
+
+                bars(
+                    399 * F,
+                    240,
+                    d.hours.map(h => ({
+                        n: h.name,
+                        v: [h.mpo]
+                    })),
+                    [v => money(v, 1)],
+                    true
+                )
+            );
+
+
+            /* Experiment Analysis */
+
+            const e = d.exp;
+            const c = e.control;
+            const f = e.free_delivery;
+
+            const tile = (x, w, n, v, s, col) => `
+                <div
+                    class="tile"
+                    style="
+                        left: ${x * F}px;
+                        width: ${w * F}px;
+                    "
+                >
+                    ${n}
+
+                    <b>${v}</b>
+
+                    <i style="color: ${col || "#aab0e8"}">
+                        ${s}
+                    </i>
+                </div>
+            `;
+
+            $("ex").innerHTML =
+
+                tile(
+                    14,
+                    127,
+                    "Night orders/user",
+                    f.perUser?.toFixed(3) ?? "—",
+                    "control " + (c.perUser?.toFixed(3) ?? "—")
+                )
+
+                +
+
+                tile(
+                    147,
+                    127,
+                    "Users who ordered",
+                    pc(f.buyers),
+                    "control " + pc(c.buyers)
+                )
+
+                +
+
+                tile(
+                    280,
+                    116,
+                    "Night AOV",
+                    money(f.aov),
+                    "control " + money(c.aov)
+                )
+
+                +
+
+                tile(
+                    402,
+                    134,
+                    "Night margin/order",
+                    money(f.mpo, 1),
+                    "control " + money(c.mpo, 1),
+                    f.mpo < c.mpo ? "#ff7b8a" : "#34e08a"
+                )
+
+                +
+
+                `
+                    <div
+                        class="note"
+                        style="
+                            left: 14px;
+                            top: 166px;
+                            width: ${550 * F - 28}px;
+                            height: 58px;
+                        "
+                    >
+                        ${
+                            e.lift == null
+                                ? "Not enough data"
+                                : `
+                                    Orders per user lift
+                                    <b>${e.lift}%</b>,
+                                    95% CI [${e.lo}%, ${e.hi}%]
+                                    —
+                                    ${e.sig ? "✔ statistically significant" : "not significant"}.
+
+                                    <br>
+
+                                    Total night margin:
+                                    free ${money(f.total)}
+                                    vs control ${money(c.total)}
+                                `
+                        }
+                    </div>
+                `;
+
+
+            /* Customer Behaviour */
+
+            const dt = d.daytime;
+
+            $("dt").innerHTML =
+
+                svg(
+                    356 * F,
+                    166,
+
+                    leg(178 * F - 68, [
+                        ["Night", B],
+                        ["Others", P]
+                    ])
+
+                    +
+
+                    bars(
+                        356 * F,
+                        166,
+                        dt.map(r => ({
+                            n: r.label,
+                            v: [r.night, r.others]
+                        })),
+                        [
+                            v => v == null ? "—" : v.toFixed(2)
+                        ],
+                        true
+                    )
+                )
+
+                +
+
+                `
+                    <div
+                        class="note"
+                        style="
+                            left: 12px;
+                            top: 212px;
+                            width: ${356 * F - 24}px;
+                            padding: 2px 10px;
+                            font-size: 11px;
+                        "
+                    >
+                        Day orders per customer.
+                        Correlation, not proof of cause.
+                    </div>
+                `;
+
+
+            /* Demand Forecast */
+
+            const FC = d.forecast;
+
+            const all = [
+                ...FC.actual,
+                ...FC.next
+            ];
+
+            const mx = Math.max(1, ...all);
+
+            const px = i =>
+                30 + i * (
+                    (340 * F - 55) /
+                    Math.max(1, all.length - 1)
+                );
+
+            const py = v =>
+                145 - v / mx * 105;
+
+            const n = FC.actual.length;
+
+            const line = (a, o, c, dash) => `
+                <polyline
+                    fill="none"
+                    stroke="${c}"
+                    stroke-width="2.5"
+                    stroke-dasharray="${dash}"
+                    points="${a.map((v, i) =>
+                        px(i + o) + "," + py(v)
+                    ).join(" ")}"
+                />
+            `
+
+            +
+
+            a.map((v, i) => `
+                <circle
+                    cx="${px(i + o)}"
+                    cy="${py(v)}"
+                    r="3.5"
+                    fill="${c}"
+                />
+            `).join("");
+
+            $("fc").innerHTML = n
+                ? svg(
+                    340 * F,
+                    185,
+
+                    leg(340 * F - 150, [
+                        ["Actual", B],
+                        ["Trend", P]
+                    ])
+
+                    +
+
+                    line(FC.actual, 0, B, "")
+
+                    +
+
+                    line(
+                        [FC.actual[n - 1], ...FC.next],
+                        n - 1,
+                        P,
+                        "6 4"
+                    )
+
+                    +
+
+                    all.map((v, i) =>
+                        (i % 2 == 1 || i == all.length - 1)
+                            ? tx(px(i), py(v) - 9, (v / 1000).toFixed(1) + "K", 10)
+                            : ""
+                    ).join("")
+
+                    +
+
+                    all.map((v, i) =>
+                        tx(px(i), 165, "W" + (i + 9), 9)
+                    ).join("")
+
+                    +
+
+                    tx(
+                        170 * F,
+                        182,
+                        "Weekly night orders, linear trend (estimate)",
+                        11,
+                        "middle",
+                        "#aab0e8"
+                    )
+                )
+                : "";
+
+
+            /* CFO Recommendation */
+
+            const loss = [...d.econ].sort(
+                (a, b) => a.total - b.total
+            );
+
+            const tot = d.econ.reduce(
+                (s, x) => s + x.total,
+                0
+            );
+
+            const worst = loss.slice(0, 2);
+
+            const neg = tot < 0;
+
+            $("rec").innerHTML = `
+
+                <div
+                    class="note"
+                    style="
+                        left: 14px;
+                        top: 46px;
+                        width: ${214 * F}px;
+                        height: 144px;
+                        line-height: 1.55;
+                        background: ${
+                            neg
+                                ? "rgba(255,84,104,.18)"
+                                : "rgba(34,197,139,.18)"
+                        };
+                    "
+                >
+                    <b>Recommendation</b>
+                    <br>
+
+                    ${
+                        neg
+                            ? `
+                                Do not continue night delivery
+                                in its current form.
+
+                                First test closing or merging
+                                night stores in
+                                ${worst.map(x => x.name).join(" and ")}.
+                            `
+                            : `
+                                Continue night delivery and
+                                monitor city margins.
+                            `
+                    }
+                </div>
+
+                <div
+                    class="a"
+                    style="
+                        left: ${246 * F}px;
+                        top: 48px;
+                        width: ${260 * F}px;
+                        font-size: 12.5px;
+                        line-height: 1.65;
+                    "
+                >
+                    <b>Top 3 Evidence (all cities)</b>
+                    <br>
+
+                    1. Night margin ${money(tot)} since launch
+                    <br>
+
+                    2. Worst:
+                    ${worst.map(x => x.name + " " + money(x.total)).join(", ")}
+
+                    <br>
+
+                    3. ${worst[0].name}:
+                    ${worst[0].perNight}
+                    orders per store per night,
+                    break-even
+                    ${worst[0].breakeven ?? "not reachable"}
+                </div>
+
+                <div
+                    class="a"
+                    style="
+                        left: ${522 * F}px;
+                        top: 48px;
+                        width: ${175 * F}px;
+                        font-size: 12.5px;
+                        line-height: 1.65;
+                    "
+                >
+                    <b>Key Risks</b>
+                    <br>
+
+                    ⚠ Closing may lose day orders
+                    from night customers
+
+                    <br>
+
+                    ⚠ Store cost is fixed every night
+                </div>
+            `;
+
+            if (view) {
+                open_(view);
+            }
+        }
+
+
+        /* =========================================
+           NAVIGATION MODAL
+        ========================================= */
+
+        function open_(i) {
+            view = i;
+
+            document.querySelectorAll(".nav").forEach(n => {
+                n.classList.toggle("on", +n.dataset.i == i);
+            });
+
+            const m = $("modal");
+
+            if (!i) {
+                m.style.display = "none";
+                return;
+            }
+
+            const d = D;
+
+            const row = (n, s) => [
+                n,
+                nf(s.orders),
+                money(s.gmv),
+                money(s.net),
+                money(s.aov, 2),
+                money(s.margin),
+                money(s.mpo, 2),
+                pc(s.ontime),
+                pc(s.refund)
+            ];
+
+            const H = [
+                "",
+                "Orders",
+                "GMV",
+                "Net GMV",
+                "AOV",
+                "Margin",
+                "Margin/order",
+                "On-time",
+                "Refund"
+            ];
+
+            let h = "";
+
+
+            /* Night vs Day */
+
+            if (i == 1) {
+                h =
+                    table(H, [
+                        row("Day", d.day),
+                        row("Night", d.night)
+                    ])
+
+                    +
+
+                    table(
+                        H,
+                        d.hours.map(x => row(x.name, x))
+                    );
+            }
+
+
+            /* City Analysis */
+
+            if (i == 2) {
+                h =
+                    table(
+                        H,
+                        [...d.cities]
+                            .sort((a, b) => b.net - a.net)
+                            .map(c => row(c.name, c))
+                    )
+
+                    +
+
+                    "<b>Night only</b>"
+
+                    +
+
+                    table(
+                        H,
+                        d.cities.map(c => row(c.name, c.night))
+                    );
+            }
+
+
+            /* Unit Economics */
+
+            if (i == 3) {
+                h =
+                    table(
+                        [
+                            "City",
+                            "Margin/order (before store cost)",
+                            "Orders/store/night",
+                            "Break-even orders/store/night",
+                            "Night margin"
+                        ],
+
+                        d.econ.map(e => [
+                            e.name,
+                            money(e.variable, 2),
+                            e.perNight,
+                            e.breakeven ?? "—",
+                            money(e.total)
+                        ])
+                    )
+
+                    +
+
+                    `
+                        <p>
+                            This table uses all data since launch;
+                            filters do not apply.
+                        </p>
+                    `;
+            }
+
+
+            /* Experiment Analysis */
+
+            if (i == 4) {
+                const e = d.exp;
+
+                h =
+                    table(
+                        [
+                            "Group",
+                            "Users",
+                            "Night orders/user",
+                            "% ordered",
+                            "AOV",
+                            "Margin/order",
+                            "Total night margin"
+                        ],
+
+                        [
+                            ["Control", e.control],
+                            ["Free delivery", e.free_delivery]
+                        ].map(([n, g]) => [
+                            n,
+                            nf(g.users),
+                            g.perUser,
+                            pc(g.buyers),
+                            money(g.aov, 2),
+                            money(g.mpo, 2),
+                            money(g.total)
+                        ])
+                    )
+
+                    +
+
+                    `
+                        <p>
+                            Lift ${e.lift}%
+                            (95% CI ${e.lo}% to ${e.hi}%)
+                        </p>
+                    `;
+            }
+
+
+            /* Customer Behaviour */
+
+            if (i == 5) {
+                h =
+                    table(
+                        [
+                            "Period",
+                            "Night customers: day orders",
+                            "Others: day orders"
+                        ],
+
+                        d.daytime.map(r => [
+                            r.label,
+                            r.night,
+                            r.others
+                        ])
+                    )
+
+                    +
+
+                    `
+                        <p>
+                            Night repeat rate:
+                            ${pc(d.kpi.repeat)}
+                        </p>
+
+                        <p>
+                            Compare with the before-launch row,
+                            as night customers may already have
+                            behaved differently.
+                        </p>
+                    `;
+            }
+
+
+            /* Demand Forecast */
+
+            if (i == 6) {
+                h =
+                    table(
+                        [
+                            "Week",
+                            ...d.forecast.next.map(
+                                (_, j) => "W" + (d.forecast.actual.length + 9 + j)
+                            )
+                        ],
+
+                        [
+                            [
+                                "Night orders (trend)",
+                                ...d.forecast.next.map(nf)
+                            ]
+                        ]
+                    );
+            }
+
+
+            /* Questions */
+
+            if (i == 7) {
+                h = window.Q
+                    ? table(
+                        [
+                            "#",
+                            "Question",
+                            "Answer",
+                            "How it is calculated"
+                        ],
+                        Q
+                    )
+                    : "Loading...";
+            }
+
+
+            m.innerHTML = `
+                <button
+                    class="close"
+                    onclick="open_(0)"
+                >
+                    ✕ Overview
+                </button>
+
+                <h2>${NAV[i]}</h2>
+
+                ${h}
+            `;
+
+            m.style.display = "block";
+        }
+
+
+        /* =========================================
+           API REQUEST HELPER
+        ========================================= */
+
+        const get = async u => {
+            const r = await fetch(u);
+            const j = await r.json();
+
+            if (!r.ok) {
+                throw Error(j.error);
+            }
+
+            return j;
+        };
+
+
+        /* =========================================
+           QUESTION EXPLANATIONS
+        ========================================= */
+
+        const HOW = [
+            "Rows in delivered_orders.csv",
+
+            "Delivered GMV minus refunds linked by order_id, since launch",
+
+            "Night orders / all delivered orders since launch",
+
+            "Mean GMV, hour 0-3 IST vs the rest",
+
+            "delivered_minutes <= promised_minutes",
+
+            "(22% x (GMV - discount - refund) + delivery fee - rider - packaging - night store cost) / orders",
+
+            "Lowest night margin per order across cities",
+
+            "Night customers with 2+ night orders / night customers",
+
+            "Refunded GMV / GMV",
+
+            "cleaning_summary.json",
+
+            "Raw orders.csv rows ending in Z or +00:00",
+
+            "Night orders since launch / assigned users, per group"
+        ];
+
+
+        /* =========================================
+           LOAD QUESTIONS AND ANSWERS
+        ========================================= */
+
+        async function questions() {
+            const d = await get("/api/data");
+
+            const n = d.night;
+            const y = d.day;
+            const e = d.exp;
+
+            const r = [...d.cities].sort(
+                (a, b) => b.net - a.net
+            );
+
+            const w = [...d.cities].sort(
+                (a, b) => a.night.mpo - b.night.mpo
+            )[0];
+
+            window.Q = [
+
+                [
+                    "Delivered orders (16 weeks)",
+                    nf(d.total)
+                ],
+
+                [
+                    "Net GMV by city since launch",
+                    r.map((c, i) =>
+                        `${i + 1}. ${c.name} ${money(c.net)}`
+                    ).join(" · ")
+                ],
+
+                [
+                    "Night order share",
+                    pc(d.share)
+                ],
+
+                [
+                    "AOV night / day",
+                    money(n.aov, 2) + " / " + money(y.aov, 2)
+                ],
+
+                [
+                    "On-time night / day",
+                    pc(n.ontime) + " / " + pc(y.ontime)
+                ],
+
+                [
+                    "Margin per order night / day",
+                    money(n.mpo, 2) + " / " + money(y.mpo, 2)
+                ],
+
+                [
+                    "Most negative night margin/order",
+                    `${w.name} ${money(w.night.mpo, 2)}`
+                ],
+
+                [
+                    "Night repeat rate",
+                    pc(d.kpi.repeat)
+                ],
+
+                [
+                    "Refund rate night / day",
+                    pc(n.refund) + " / " + pc(y.refund)
+                ],
+
+                [
+                    "Duplicate order rows removed",
+                    nf(d.dupes)
+                ],
+
+                [
+                    "Raw rows stamped in UTC",
+                    d.utc == null
+                        ? "Put orders.csv in data/raw"
+                        : nf(d.utc)
+                ],
+
+                [
+                    "Night orders/user: free vs control",
+                    `${e.free_delivery.perUser} vs ${e.control.perUser}, lift ${e.lift}%`
+                ]
+
+            ].map((q, i) => [
+                i + 1,
+                ...q,
+                HOW[i]
+            ]);
+
+            if (view == 7) {
+                open_(7);
+            }
+        }
+
+
+        /* =========================================
+           REFRESH DASHBOARD DATA
+        ========================================= */
+
+        async function refresh() {
+            const q = [
+                "city",
+                "hour",
+                "period",
+                "group"
+            ]
+                .map(i => i + "=" + $(i).value)
+                .join("&");
+
+            try {
+                D = await get("/api/data?" + q);
+
+                $("err").style.display = "none";
+
+                draw();
+
+            } catch (e) {
+                $("err").textContent = "Error: " + e.message;
+                $("err").style.display = "block";
+            }
+        }
+
+
+        /* =========================================
+           CHATBOT
+        ========================================= */
+
+        async function send() {
+            const t = $("q").value.trim();
+
+            if (!t) return;
+
+            $("q").value = "";
+
+            const c = $("chat");
+
+            const add = (x, cls) => {
+                const e = document.createElement("div");
+
+                e.className = "msg " + cls;
+                e.textContent = x;
+
+                c.appendChild(e);
+                c.scrollTop = c.scrollHeight;
+
+                return e;
+            };
+
+            add(t, "me");
+
+            const w = add("Thinking...", "");
+
+            try {
+                const j = await get(
+                    "/api/ask?q=" + encodeURIComponent(t)
+                );
+
+                w.textContent = j.answer;
+
+            } catch (e) {
+                w.textContent = "Error: " + e.message;
+            }
+
+            c.scrollTop = c.scrollHeight;
+        }
+
+
+        /* =========================================
+           EVENT LISTENERS
+        ========================================= */
+
+        $("send").onclick = send;
+
+        $("q").onkeydown = e => {
+            if (e.key == "Enter") {
+                send();
+            }
+        };
+
+        [
+            "city",
+            "hour",
+            "period",
+            "group"
+        ].forEach(i => {
+            $(i).onchange = refresh;
+        });
+
+        document.querySelectorAll(".nav").forEach(n => {
+            n.onclick = () => open_(+n.dataset.i);
+        });
+
+
+        /* =========================================
+           RESPONSIVE DASHBOARD FITTING
+        ========================================= */
+
+        const kids = [...$("stage").children].map(e => ({
+            e,
+            x: parseFloat(
+                e.style.left || getComputedStyle(e).left
+            ) || 0,
+
+            w: parseFloat(
+                e.style.width || getComputedStyle(e).width
+            ) || 0
+        }));
+
+        const orig = {
+            modal: [245, 1275],
+            err: [500, 0]
+        };
+
+        function fit() {
+            const s = $("stage");
+
+            const k = Math.min(
+                innerWidth / 1536,
+                innerHeight / 1024
+            );
+
+            W = innerWidth / k;
+            F = (W - 261) / 1275;
+
+            s.style.width = W + "px";
+            s.style.transform = `scale(${k})`;
+
+            kids.forEach(o => {
+                const [x, w] = orig[o.e.id] || [o.x, o.w];
+
+                if (o.e.tagName == "SELECT") {
+                    o.e.style.left = (W - 1536 + x) + "px";
+
+                } else if (x >= 240) {
+                    o.e.style.left =
+                        (245 + (x - 245) * F) + "px";
+
+                    if (w) {
+                        o.e.style.width = (w * F) + "px";
+                    }
+                }
+            });
+
+            $("q").style.width = (553 * F - 83) + "px";
+
+            if (D) {
+                draw();
+            }
+        }
+
+
+        /* =========================================
+           INITIALIZE DASHBOARD
+        ========================================= */
+
+        let timer;
+
+        onresize = () => {
+            clearTimeout(timer);
+
+            timer = setTimeout(fit, 150);
+        };
+
+        fit();
+
+        refresh();
+        questions();
+
+    </script>
+
+</body>
+</html>
